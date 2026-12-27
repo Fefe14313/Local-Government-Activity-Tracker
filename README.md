@@ -1,786 +1,277 @@
-git add .
-git commit -m "Describe what changed"
-git push
+# 🏛️ Local Government Activity Tracker
 
-# Local Government Activity Tracker
+### Real-Time RAG on Streaming Data with Kafka
 
-## Mid-Project README and Restart Guide
+\<p align="center">   \<img src="[https://img.shields.io/badge/Project-M2%20Data%20Science-blue?style=for-the-badge](https://img.shields.io/badge/Project-M2%20Data%20Science-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Kafka-Streaming-black?style=for-the-badge&logo=apachekafka](https://img.shields.io/badge/Kafka-Streaming-black?style=for-the-badge\&logo=apachekafka)" />   \<img src="[https://img.shields.io/badge/Python-3.12-yellow?style=for-the-badge&logo=python](https://img.shields.io/badge/Python-3.12-yellow?style=for-the-badge\&logo=python)" />   \<img src="[https://img.shields.io/badge/AI-Local%20LLM-green?style=for-the-badge](https://img.shields.io/badge/AI-Local%20LLM-green?style=for-the-badge)" /> \</p>
 
-**Project:** Real-Time RAG on Streaming Data with Kafka\
-**Theme:** Local Government Activity Tracker\
-**Programme:** M2 Data Science, IP Paris, 2026--2027\
-**Status:** Mid-project checkpoint\
-**Last documented checkpoint:** 27 December 2026\
-**Working directory:** `C:\Users\zheboss`
+---
 
-------------------------------------------------------------------------
+## 🌍 What is this project about?
 
-## 1. Project objective
+The idea of this project is pretty simple: **what if we could ask questions about recent local government decisions and get answers directly from the latest available information?**
 
-Build a system that receives local-government updates through Apache
-Kafka, stores them as timestamped documents, retrieves relevant recent
-information, and uses a locally running pretrained language model to
-generate answers to questions.
+For example:
 
-Example question:
+- What happened with the public transport proposal?
+- Which planning application was postponed?
+- What new environmental policies were discussed?
 
-> What happened with the public transport proposal?
+We are building a small application that collects government updates, processes them in real time using Kafka, stores the information and uses a local AI model to answer questions.
 
-The current prototype can retrieve a matching government update and ask
-a local LLM to produce a short answer grounded in the retrieved context.
+The project is part of our M2 Data Science programme at IP Paris (2026–2027).
 
-### Important scope note
+---
 
-The assignment brief explicitly mentions chunking, embeddings and a
-vector store. The implementation so far uses simple keyword-based
-retrieval over JSON documents. It is **not** embedding-based semantic
-retrieval and does **not** use a vector database.
+## ⚙️ How does it work?
 
-This difference must be discussed with the instructor. Do not describe
-the current keyword search as vector search or claim that the full
-vector-store requirement has been implemented.
+Here is the pipeline we are currently working on:
 
-The implementation has intentionally avoided adding technologies that
-were not covered in the lectures, except for the agreed local LLM
-runtime and Streamlit (planned).
-
-------------------------------------------------------------------------
-
-## 2. Current architecture
-
-``` text
-Government updates (currently sample data)
-                 |
-                 v
-        Python Kafka producer
-                 |
-                 v
-       Kafka topic: government_updates
-                 |
-                 v
-       Python storage consumer
-                 |
-                 v
-       government_documents.json
-                 |
-                 v
-       Python keyword retrieval
-       - question keywords
-       - last 24 hours
-       - newest first
-                 |
-                 v
-       Context construction
-                 |
-                 v
-       Local Qwen LLM through Ollama
-                 |
-                 v
-       Natural-language answer
+```text
+     GOVERNMENT UPDATES
+              |
+              v
+       KAFKA PRODUCER
+              |
+              v
+      KAFKA TOPIC
+   government_updates
+              |
+              v
+       KAFKA CONSUMER
+              |
+              v
+     PYTHON DOCUMENT STORAGE
+    government_documents.json
+              |
+              v
+       KEYWORD RETRIEVAL
+       + TIME FILTERING
+              |
+              v
+       CONTEXT PREPARATION
+              |
+              v
+       LOCAL AI MODEL
+       Qwen 2.5 1.5B
+              |
+              v
+        GENERATED ANSWER
 ```
 
-**Current limitation:** `government_rag.py` loads the JSON file once at
-startup. It does not yet receive new updates while it is running. The
-next development task is to make the application reflect newly arriving
-Kafka messages.
+The goal is to make the system work with continuously arriving information, so that answers can reflect recent government updates.
 
-------------------------------------------------------------------------
+---
 
-## 3. Technologies and tools
+## 🛠️ Technologies used
 
-  -----------------------------------------------------------------------
-  Technology              Purpose                 Status
-  ----------------------- ----------------------- -----------------------
-  Apache Kafka 4.3.1      Message broker and      Installed and tested
-  (KRaft)                 topic                   
+| Technology    | What we use it for                        |
+| ------------- | ----------------------------------------- |
+| 🐍 Python     | Main programming language                 |
+| Apache Kafka  | Streaming government updates              |
+| kafka-python  | Connecting Python to Kafka                |
+| JSON          | Storing structured government information |
+| Ollama        | Running an AI model locally               |
+| Qwen 2.5 1.5B | Generating answers                        |
+| Streamlit     | Planned interface                         |
 
-  Python 3.12             Application code        Installed
+We also use Python's built-in libraries for timestamps, JSON handling, file management and HTTP requests.
 
-  `kafka-python` 3.0.13   Kafka producer and      Installed
-                          consumer                
+We chose a small local model because our development computer has 8 GB of RAM.
 
-  JSON                    Structured event and    Used
-                          document format         
+---
 
-  Python standard library JSON, timestamps,       Used
-                          files, HTTP requests    
+## 📁 Project structure
 
-  Ollama                  Runs the LLM locally    Installed and tested
-
-  Qwen 2.5 1.5B           Pretrained local        Downloaded and tested
-                          language model          
-
-  Streamlit               Planned user interface  Not started
-
-  Embeddings / vector     Mentioned in project    Not implemented
-  database                brief                   
-  -----------------------------------------------------------------------
-
-### Local LLM connection
-
--   Runtime: Ollama
--   Model: `qwen2.5:1.5b`
--   Local API: `http://localhost:11434/api/generate`
--   Python connection: built-in `urllib.request`
--   No separate Python AI framework was installed for this connection.
-
-The model is downloaded locally. Ollama must be running when the
-application sends it a request.
-
-------------------------------------------------------------------------
-
-## 4. Windows environment and installation details
-
-### Computer
-
--   Operating system: Windows 11 Home
--   RAM: approximately 8 GB
--   Graphics: Intel Iris Xe integrated graphics
--   Java: Java 22
--   Python: Python 3.12
-
-The small Qwen 1.5B model was selected as a practical starting point for
-this computer.
-
-### Kafka installation
-
-Kafka archive downloaded:
-
-`kafka_2.13-4.3.1.tgz`
-
-Extracted directory:
-
-`C:\kafka\kafka_2.13-4.3.1`
-
-Kafka is configured in KRaft mode. The Kafka storage was formatted once.
-**Do not format it again** as part of normal startup.
-
-Previously observed cluster ID:
-
-`ARwVu2CaSnSesOICG46nlA`
-
-Kafka log directory in the configuration:
-
-`/tmp/kraft-combined-logs`
-
-On this Windows setup it resolved to:
-
-`C:\tmp\kraft-combined-logs`
-
-### Python package
-
-Installed package:
-
-``` cmd
-python -m pip install kafka-python
+```text
+Local-Government-Activity-Tracker/
+│
+├── producer_test.py
+├── consumer_test.py
+│
+├── producer_structured.py
+├── consumer_structured.py
+│
+├── government_storage.py
+├── government_documents.json
+├── government_search.py
+├── government_rag.py
+│
+├── test_llm.py
+│
+├── requirements.txt
+├── .gitignore
+└── README.md
 ```
 
-The package version observed was `3.0.13`.
+A quick explanation of the main files:
 
-### Ollama model
+| File                        | Description                                    |
+| --------------------------- | ---------------------------------------------- |
+| `producer_structured.py`    | Sends government updates to Kafka              |
+| `consumer_structured.py`    | Reads updates from Kafka                       |
+| `government_storage.py`     | Saves updates in a JSON file                   |
+| `government_documents.json` | Stores the collected documents                 |
+| `government_search.py`      | Searches updates using keywords                |
+| `government_rag.py`         | Retrieves information and generates AI answers |
+| `test_llm.py`               | Tests the connection to Ollama                 |
 
-Installed model:
+---
 
-``` text
-qwen2.5:1.5b
-```
+## 📦 Data format
 
-Verified with:
+Each government update is stored as a JSON object.
 
-``` cmd
-ollama list
-```
+Example:
 
-------------------------------------------------------------------------
-
-## 5. Project files created so far
-
-All current files are in:
-
-`C:\Users\zheboss`
-
-  -----------------------------------------------------------------------------
-  File                          Purpose                 Status
-  ----------------------------- ----------------------- -----------------------
-  `producer_test.py`            Original simple text    Created
-                                producer test           
-
-  `consumer_test.py`            Original simple         Created
-                                consumer test           
-
-  `producer_structured.py`      Sends structured        Working
-                                government updates to   
-                                Kafka                   
-
-  `consumer_structured.py`      Reads and displays      Working
-                                structured Kafka        
-                                updates                 
-
-  `government_storage.py`       Consumes Kafka messages Working
-                                and saves JSON          
-                                documents               
-
-  `government_documents.json`   Persistent collection   Contains 5 sample
-                                of government updates   records
-
-  `government_search.py`        Menu-based keyword      Tested
-                                search with time        
-                                filters                 
-
-  `government_rag.py`           Retrieval, context      Working
-                                construction and local  
-                                LLM answer generation   
-
-  `test_llm.py`                 Independent test of     Working
-                                Python-to-Ollama        
-                                connection              
-  -----------------------------------------------------------------------------
-
-Keep these files in the same working directory unless the code paths are
-updated.
-
-------------------------------------------------------------------------
-
-## 6. Data schemas
-
-### 6.1 Government update event
-
-The producer sends JSON messages to the Kafka topic
-`government_updates`.
-
-Current event structure:
-
-``` json
+```json
 {
-  "id": 1,
-  "source": "City Council",
-  "category": "Transport",
-  "text": "New public transport proposal for Metro 18 announced.",
-  "timestamp": "2026-12-26T13:38:02.842635+00:00"
-}
-```
-
-  Field         Type              Meaning
-  ------------- ----------------- --------------------------------------------------
-  `id`          Integer           Identifier used by the current storage script
-  `source`      String            Department or organization publishing the update
-  `category`    String            Topic category
-  `text`        String            Government update content
-  `timestamp`   ISO 8601 string   Time the producer created the event
-
-The timestamp is generated in UTC using:
-
-``` python
-datetime.now(timezone.utc).isoformat()
-```
-
-### 6.2 Current sample records
-
-The five sample updates previously sent include:
-
-  ------------------------------------------------------------------------
-                     ID Source           Category         Text
-  --------------------- ---------------- ---------------- ----------------
-                      1 City Council     Transport        New public
-                                                          transport
-                                                          proposal for
-                                                          Metro 18
-                                                          announced.
-
-                      2 Planning         Planning         Residential
-                        Department                        building
-                                                          renovation
-                                                          proposed near
-                                                          Polytechnique.
-
-                      3 City Council     Environment      New policy to
-                                                          reduce CO2
-                                                          emissions
-                                                          discussed.
-
-                      4 Planning         Planning         Planning
-                        Department                        application
-                                                          decision
-                                                          postponed until
-                                                          next meeting.
-
-                      5 City Council     Public Services  New shipment of
-                                                          computers
-                                                          expected next
-                                                          semester.
-  ------------------------------------------------------------------------
-
-The JSON file also contains the timestamps generated when the events
-were sent. The table above summarizes the content; it does not replace
-the actual timestamps in the file.
-
-### 6.3 Stored document schema
-
-`government_documents.json` is a JSON array containing government update
-objects with the same fields as the Kafka event.
-
-``` json
-[
-  {
     "id": 1,
     "source": "City Council",
     "category": "Transport",
     "text": "New public transport proposal for Metro 18 announced.",
     "timestamp": "2026-12-26T13:38:02.842635+00:00"
-  }
-]
-```
-
-The example shows one array element for readability; the actual file
-currently contains five records.
-
-### 6.4 Retrieval result structure
-
-The retrieval function returns a Python list of tuples:
-
-``` python
-[
-    (document, timestamp),
-    (document, timestamp)
-]
-```
-
-Each tuple contains: - the original document dictionary; - the parsed
-timestamp as a Python `datetime` object.
-
-The current retrieval process: 1. Reads the user's question. 2. Extracts
-words from the question. 3. Removes common stop words. 4. Checks for
-matching words in each document's source, category and text. 5. Keeps
-documents within the last 24 hours by default. 6. Sorts matches from
-newest to oldest.
-
-For questions with more than one remaining keyword, the current code
-requires at least two matching words. For a one-keyword question, it
-requires one match.
-
-This is simple keyword retrieval, not semantic search.
-
-### 6.5 LLM request schema
-
-Python sends a JSON request to Ollama:
-
-``` json
-{
-  "model": "qwen2.5:1.5b",
-  "prompt": "Instructions, retrieved context and user question",
-  "stream": false
 }
 ```
 
-The code reads the generated answer from the `response` field in
-Ollama's JSON response.
+The fields are:
 
-The prompt tells the model to: - use only the provided government
-context; - answer directly when the context contains the answer; - avoid
-inventing facts; - say when the context does not contain the answer; -
-keep the answer concise.
+- `id`: identifier of the update
+- `source`: organisation publishing the information
+- `category`: type of government activity
+- `text`: actual information
+- `timestamp`: date and time of the update (UTC)
 
-------------------------------------------------------------------------
+---
 
-## 7. Existing code behavior
+## 🤖 The AI part
 
-### 7.1 `producer_structured.py`
+For the language model, we decided to use **Qwen 2.5 1.5B**, running locally through Ollama.
 
--   Creates a `KafkaProducer`.
--   Uses `localhost:9092`.
--   Serializes Python dictionaries as JSON.
--   Sends five sample updates to `government_updates`.
--   Adds a UTC timestamp to each update.
--   Waits two seconds between updates.
--   Flushes after sending each update.
+We are not training a language model from scratch. Instead, we use an existing pretrained model and provide it with the information retrieved by our Python program.
 
-### 7.2 `consumer_structured.py`
+The process is:
 
--   Subscribes to `government_updates`.
--   Uses the consumer group `government_structured_reader`.
--   Deserializes JSON messages.
--   Prints the event ID, source, category, text and timestamp.
--   Runs until interrupted with `CTRL+C`.
+1. The user asks a question.
+2. Python searches for relevant recent updates.
+3. The retrieved documents are added to a context.
+4. The context and question are sent to Qwen.
+5. Qwen generates an answer using the supplied information.
 
-### 7.3 `government_storage.py`
+We also instruct the model not to invent information when the context does not contain an answer.
 
--   Reads messages from Kafka.
--   Skips older plain-text test messages that are not valid JSON.
--   Saves valid government update records to
-    `government_documents.json`.
--   Uses an ID check to avoid storing an ID already present in the
-    in-memory document list.
--   Writes the updated JSON list to disk.
+---
 
-**Known limitation:** IDs are currently checked only for duplicates
-against the loaded file. If the producer is run again with the same five
-IDs, those new records will not be added by this storage script. A
-future version should use a more reliable event identifier or a
-deliberate test-data reset procedure.
+## 🧪 Current tests
 
-### 7.4 `government_search.py`
+We have tested the first version with five sample government updates.
 
-Provides a command-line menu: 1. Search all updates. 2. Search updates
-from the last 24 hours. 3. Search updates from the last 7 days. 4. Exit.
+| Question                                                    | Result                          |
+| ----------------------------------------------------------- | ------------------------------- |
+| What happened with the public transport proposal?           | ✅ Correct answer about Metro 18 |
+| What planning application decision was postponed?           | ✅ Correct answer                |
+| What changes were made to the downtown development project? | ✅ No information invented       |
 
-It uses keyword matching and timestamp filtering.
+The local LLM connection and the basic Kafka pipeline have both been tested successfully.
 
-### 7.5 `government_rag.py`
+---
 
-Current behavior: 1. Loads `government_documents.json` once at program
-startup. 2. Accepts a question from the user. 3. Retrieves matching
-documents from the last 24 hours. 4. Sorts results by timestamp, newest
-first. 5. Displays the retrieved updates. 6. Builds a context string
-containing source, category, text and date. 7. Sends the context and
-question to Qwen through Ollama. 8. Displays the generated answer.
+## 🚧 What still needs to be done?
 
-The retrieval function was improved to tokenize the question and
-document text and remove common stop words. The LLM prompt was also
-improved to encourage answers grounded in the context.
+This is a work in progress! We have a working first prototype, but there is still quite a bit to improve.
 
-### 7.6 `test_llm.py`
+- [x] Install and configure Kafka
+- [x] Create a Kafka producer
+- [x] Create a Kafka consumer
+- [x] Store government updates in JSON
+- [x] Implement basic keyword retrieval
+- [x] Install and test a local pretrained LLM
+- [x] Connect Python to Ollama
+- [x] Generate answers using retrieved context
+- [ ] Make new Kafka updates available while the application is running
+- [ ] Improve document management and retrieval
+- [ ] Implement or clarify the embedding and vector-store requirement
+- [ ] Build the Streamlit interface
+- [ ] Evaluate ingestion speed and answer latency
+- [ ] Prepare the final report and presentation
 
-A separate connection test using Python's built-in `urllib.request`.
+---
 
-It sends a simple prompt to Ollama and prints the generated text. This
-test succeeded.
+## ⚠️ A note about the current version
 
-------------------------------------------------------------------------
+The current retrieval method is based on keyword matching and timestamps.
 
-## 8. Tests already performed
+Although we already have a working basic RAG pipeline, **we have not yet implemented embeddings or a vector database**. These are mentioned in the project assignment and remain an important point to address.
 
-### Kafka tests
+The current data is also sample data rather than a live connection to a local government portal.
 
--   Kafka broker started successfully.
--   Topic `government_updates` created and described.
--   Topic has one partition and replication factor one.
--   Structured producer successfully sent five JSON events.
--   Structured consumer successfully displayed messages.
--   Storage consumer successfully wrote five records to
-    `government_documents.json`.
--   Old plain-text test messages were skipped by the storage consumer.
+---
 
-### Search tests
+## 💻 Running the project locally
 
-The menu-based search was tested with: - valid and invalid menu
-options; - keyword `postponed`; - keyword `environment`; - keyword
-`planning` with a 24-hour filter; - a keyword with no matching results.
+### 1. Requirements
 
-### Local LLM test
+- Windows 11
+- Python 3.12
+- Apache Kafka 4.3.1
+- Java 22
+- Ollama
+- Qwen 2.5 1.5B
 
-`test_llm.py` successfully generated an answer using the local Qwen
-model.
+### 2. Install Python dependencies
 
-### End-to-end RAG tests
+```bash
+pip install -r requirements.txt
+```
 
-The following tests were run successfully:
+### 3. Start Kafka
 
-  -----------------------------------------------------------------------
-  User question           Retrieved result        Generated answer
-  ----------------------- ----------------------- -----------------------
-  What happened with the  Metro 18 announcement   A new public transport
-  public transport                                proposal for Metro 18
-  proposal?                                       has been announced by
-                                                  the City Council.
+Open a terminal and run:
 
-  What planning           Planning application    The planning
-  application decision    decision postponed      application decision
-  was postponed?                                  was postponed until the
-                                                  next meeting.
-
-  What changes were made  No relevant recent      No relevant recent
-  to the downtown         information             information found.
-  development project?                            
-  -----------------------------------------------------------------------
-
-The third test is important: the program did not invent a downtown
-development update that was absent from the sample documents.
-
-### Console interruption
-
-A `KeyboardInterrupt` occurred when `CTRL+C` was pressed while the
-program was waiting for another question. This was a manual
-interruption, not a failure of retrieval or LLM generation.
-
-------------------------------------------------------------------------
-
-## 9. How to restart the project after a break
-
-The following instructions assume the files remain in `C:\Users\zheboss`
-and Kafka's data directory has not been deleted.
-
-### Terminal 1 --- Start Kafka
-
-Open a new **Command Prompt (CMD)** window.
-
-Run:
-
-``` cmd
+```cmd
 set KAFKA=C:\kafka\kafka_2.13-4.3.1
 set KAFKA_HEAP_OPTS=-Xmx1G -Xms1G
 call "%KAFKA%\bin\windows\kafka-server-start.bat" "%KAFKA%\config\server.properties"
 ```
 
-Leave this window open. It is the Kafka broker window.
+Keep this terminal open.
 
-Do not run Kafka storage formatting commands during normal startup.
+### 4. Check the Ollama model
 
-### Terminal 2 --- Check the Kafka topic
-
-Open a second CMD window:
-
-``` cmd
-set KAFKA=C:\kafka\kafka_2.13-4.3.1
-call "%KAFKA%\bin\windows\kafka-topics.bat" --describe --topic government_updates --bootstrap-server localhost:9092
-```
-
-The topic should already exist. If it does, do not create it again.
-
-If the topic genuinely does not exist, create it with:
-
-``` cmd
-call "%KAFKA%\bin\windows\kafka-topics.bat" --create --topic government_updates --bootstrap-server localhost:9092
-```
-
-### Terminal 3 --- Check Ollama and the model
-
-Open a third CMD window:
-
-``` cmd
+```bash
 ollama list
 ```
 
-Confirm that `qwen2.5:1.5b` appears.
+If needed:
 
-If Ollama is not already running, start the Ollama application from the
-Windows Start menu. Then test the model:
-
-``` cmd
+```bash
 ollama run qwen2.5:1.5b
 ```
 
-Enter a short test prompt. Exit the interactive model with:
+### 5. Start the RAG application
 
-``` text
-/bye
-```
+In another terminal:
 
-Keep Ollama running in the background while using the RAG application.
-
-### Terminal 4 --- Run the RAG application
-
-Open a fourth CMD window:
-
-``` cmd
-cd C:\Users\zheboss
+```bash
+cd C:\Users\zheboss\Local-Government-Activity-Tracker
 python government_rag.py
 ```
 
-Try:
+You can now ask questions about the stored government updates.
 
-``` text
-What happened with the public transport proposal?
-```
+Type `exit` to close the application.
 
-Then:
+---
 
-``` text
-What planning application decision was postponed?
-```
+## 🎯 Final goal
 
-Exit cleanly by typing:
+By the end of the project, we want to have a system that can receive new government updates, process them continuously, retrieve relevant information based on a user's question and generate clear answers using a local language model.
 
-``` text
-exit
-```
+The idea is to make local government activity easier to follow without having to read through lots of separate documents and announcements.
 
-### Optional --- Run the producer again
+---
 
-Only do this when deliberately generating new test events:
-
-``` cmd
-cd C:\Users\zheboss
-python producer_structured.py
-```
-
-**Warning:** the current producer uses IDs 1--5, and the current storage
-script skips IDs already present. Re-running it will therefore not
-necessarily add new records to the existing JSON file.
-
-### Optional --- Run the storage consumer
-
-To receive Kafka messages and save them to the JSON file:
-
-``` cmd
-cd C:\Users\zheboss
-python government_storage.py
-```
-
-Leave it running while new events are produced. Stop it with `CTRL+C`.
-
-The storage consumer has its own consumer group and reads according to
-its configured offset behavior. The exact messages it receives depend on
-the group's committed offsets and the consumer configuration.
-
-------------------------------------------------------------------------
-
-## 10. Useful command reference
-
-  -----------------------------------------------------------------------------------------------------------------------------------------------------------
-  Purpose                             Command
-  ----------------------------------- -----------------------------------------------------------------------------------------------------------------------
-  Go to project folder                `cd C:\Users\zheboss`
-
-  Check Python                        `python --version`
-
-  Check installed Kafka Python        `python -m pip show kafka-python`
-  package                             
-
-  Check Ollama model                  `ollama list`
-
-  Start Qwen interactively            `ollama run qwen2.5:1.5b`
-
-  Test Python--Ollama connection      `python test_llm.py`
-
-  Start RAG application               `python government_rag.py`
-
-  Run structured producer             `python producer_structured.py`
-
-  Run structured consumer             `python consumer_structured.py`
-
-  Run storage consumer                `python government_storage.py`
-
-  Run keyword search menu             `python government_search.py`
-
-  Describe Kafka topic                `call "%KAFKA%\bin\windows\kafka-topics.bat" --describe --topic government_updates --bootstrap-server localhost:9092`
-  -----------------------------------------------------------------------------------------------------------------------------------------------------------
-
-For Kafka CLI commands, define the variable in each new CMD window
-first:
-
-``` cmd
-set KAFKA=C:\kafka\kafka_2.13-4.3.1
-```
-
-------------------------------------------------------------------------
-
-## 11. Known limitations and cautions
-
-1.  **No vector database yet.** The current implementation stores JSON
-    documents in a file and retrieves them by keywords.
-2.  **No embeddings yet.** The current retrieval is not semantic
-    embedding retrieval.
-3.  **No chunking yet.** Each government update is currently treated as
-    one document.
-4.  **No live refresh in the RAG application.** The JSON file is loaded
-    once at startup.
-5.  **Sample data only.** The five current records are test data, not a
-    live feed from an actual local-government portal.
-6.  **Duplicate IDs.** The storage script skips records whose IDs
-    already exist.
-7.  **Small local model.** Qwen 1.5B can make mistakes. Answers must be
-    checked against retrieved source documents.
-8.  **Limited retrieval logic.** Keyword matching may miss relevant
-    documents when the wording of a question differs from the wording in
-    the update.
-9.  **No formal performance evaluation yet.** Throughput, indexing
-    delay, query latency, freshness and fault tolerance have not yet
-    been measured.
-10. **Single Kafka partition and replication factor one.** This is a
-    local development setup, not a fault-tolerant production deployment.
-
-------------------------------------------------------------------------
-
-## 12. Next development tasks
-
-Recommended order:
-
-### Priority 1 --- Make updates visible while the application is running
-
--   Decide how the RAG application will receive newly stored documents.
--   Avoid relying on a JSON file loaded only once at startup.
--   Test a new Kafka event arriving while the application is active.
-
-### Priority 2 --- Improve data handling
-
--   Make event identifiers unique.
--   Handle duplicate events deliberately.
--   Test restart and replay behavior.
--   Preserve timestamps and source information.
-
-### Priority 3 --- Improve RAG answers
-
--   Keep the retrieved source information visible.
--   Make the model identify which update supports its answer.
--   Test questions with missing, ambiguous and conflicting information.
--   Check that the model does not invent details.
-
-### Priority 4 --- Clarify the vector-store requirement
-
--   Ask the instructor whether a lecture-aligned document-store
-    implementation is acceptable.
--   If embeddings and a vector database are mandatory, ask which
-    implementation or course-approved method is expected before adding
-    new technology.
-
-### Priority 5 --- Build the Streamlit interface
-
--   Add a question input.
--   Display the answer.
--   Display retrieved government updates and their timestamps.
--   Show a clear message when no relevant recent update is found.
-
-### Priority 6 --- Evaluate the system
-
-Measure, where possible: - number of messages processed; - ingestion
-throughput; - delay between event creation and availability for
-retrieval; - question-to-answer latency; - answer freshness; - behavior
-after a consumer or broker restart.
-
-### Priority 7 --- Prepare deliverables
-
--   README and reproducible setup instructions;
--   source code;
--   dataset description and source links;
--   scientific report of at least five pages;
--   presentation slides;
--   ZIP archive and GitHub repository;
--   contribution record for each team member.
-
-------------------------------------------------------------------------
-
-## 13. Academic explanation of the current prototype
-
-A concise and accurate description for the report or oral presentation:
-
-> We implemented a streaming prototype using Apache Kafka and Python.
-> Structured local-government updates are published to a Kafka topic and
-> consumed by a Python storage process, which saves timestamped JSON
-> documents. A retrieval component filters documents by recency and
-> matches question keywords against the document content. The retrieved
-> information is assembled into a context and sent to a locally running
-> pretrained Qwen language model through Ollama. The model generates a
-> natural-language answer using the supplied context. The current
-> prototype demonstrates Kafka ingestion, timestamp-aware keyword
-> retrieval and local LLM-based answer generation. Embedding-based
-> retrieval, vector storage and live refresh of the query application
-> remain outstanding tasks.
-
-------------------------------------------------------------------------
-
-## 14. Restart checklist
-
-When returning to the project, follow this order:
-
--   [ ] Open Kafka broker window and start Kafka.
--   [ ] Check that `government_updates` exists.
--   [ ] Check that Ollama is running and `qwen2.5:1.5b` is installed.
--   [ ] Open the project folder in another terminal.
--   [ ] Run `python government_rag.py`.
--   [ ] Test the Metro 18 question.
--   [ ] Test the postponed planning application question.
--   [ ] Continue with the next development task: live updates.
-
-**Important:** Do not reformat Kafka storage, delete the Kafka data
-directory, or overwrite `government_documents.json` unless intentionally
-resetting the project and its test data.
+\<p align="center">
+&#x20; \<b>Made as part of the M2 Data Science project — IP Paris 2026–2027\</b>
+&#x20; \<br>
+&#x20; \<i>Still building, testing and improving! 🚀\</i>
+\</p>
