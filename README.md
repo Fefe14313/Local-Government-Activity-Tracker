@@ -2,7 +2,12 @@
 
 ### Real-Time RAG on Streaming Data with Kafka
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Project-M2%20Data%20Science-blue?style=for-the-badge](https://img.shields.io/badge/Project-M2%20Data%20Science-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Kafka-Streaming-black?style=for-the-badge&logo=apachekafka](https://img.shields.io/badge/Kafka-Streaming-black?style=for-the-badge\&logo=apachekafka)" />   \<img src="[https://img.shields.io/badge/Python-3.12-yellow?style=for-the-badge&logo=python](https://img.shields.io/badge/Python-3.12-yellow?style=for-the-badge\&logo=python)" />   \<img src="[https://img.shields.io/badge/AI-Local%20LLM-green?style=for-the-badge](https://img.shields.io/badge/AI-Local%20LLM-green?style=for-the-badge)" /> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-M2%20Data%20Science-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Kafka-Streaming-black?style=for-the-badge&logo=apachekafka" />
+  <img src="https://img.shields.io/badge/Python-3.12-yellow?style=for-the-badge&logo=python" />
+  <img src="https://img.shields.io/badge/AI-Local%20LLM-green?style=for-the-badge" />
+</p>   
 
 ---
 
