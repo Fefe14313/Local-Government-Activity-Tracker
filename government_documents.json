@@ -33,5 +33,18 @@
         "category": "Public Services",
         "text": "New shipment of computers expected next semester.",
         "timestamp": "2026-12-26T13:38:10.998073+00:00"
+    },
+    {
+        "id": 6,
+        "record_type": "government_update",
+        "title": "Deployment of additional cinema sessions for Avengers movie",
+        "source": "Admin",
+        "category": "Education",
+        "project": "Cine UGC",
+        "status": "Approved",
+        "location": "",
+        "text": "Deployment of additional sessions for Avengers movie for public.",
+        "timestamp": "2026-12-27T15:23:41.017238+00:00",
+        "updated_at": "2026-12-28T09:29:47.316724+00:00"
     }
 ]

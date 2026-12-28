@@ -1,8 +1,11 @@
 
 import json
 import os
+import re
 import urllib.request
+
 from datetime import datetime, timezone, timedelta
+
 
 FILE_NAME = "government_documents.json"
 
@@ -11,185 +14,381 @@ MODEL_NAME = "qwen2.5:1.5b"
 
 
 def load_documents():
-
     if not os.path.exists(FILE_NAME):
         print("Document file not found.")
         return []
 
-    with open(FILE_NAME, "r", encoding="utf-8") as file:
-        return json.load(file)
+    try:
+        with open(FILE_NAME, "r", encoding="utf-8") as file:
+            Documents = json.load(file)
+
+        if isinstance(Documents, list):
+            return Documents
+
+        return []
+
+    except (json.JSONDecodeError, OSError):
+        print("Could not read the document file.")
+        return []
+
+
+def save_documents(Documents):
+    try:
+        with open(FILE_NAME, "w", encoding="utf-8") as file:
+            json.dump(
+                Documents,
+                file,
+                indent=4,
+                ensure_ascii=False
+            )
+
+        return True
+
+    except OSError as Error:
+        print("Could not save the documents:", Error)
+        return False
+
+
+def add_document(
+    Title,
+    Source,
+    Category,
+    Text,
+    RecordType="government_update",
+    Project="",
+    Status="",
+    Location=""
+):
+    Documents = load_documents()
+
+    ExistingIDs = []
+
+    for Document in Documents:
+        try:
+            ExistingIDs.append(int(Document.get("id", 0)))
+        except (ValueError, TypeError):
+            continue
+
+    if ExistingIDs:
+        NewID = max(ExistingIDs) + 1
+    else:
+        NewID = 1
+
+    NewDocument = {
+        "id": NewID,
+        "record_type": RecordType,
+        "title": Title,
+        "source": Source,
+        "category": Category,
+        "project": Project,
+        "status": Status,
+        "location": Location,
+        "text": Text,
+        "timestamp": datetime.now(timezone.utc).isoformat()
+    }
+
+    Documents.append(NewDocument)
+
+    if save_documents(Documents):
+        return True
+
+    return False
 
 
 
-import re
+def update_document(
+    DocumentID,
+    Title,
+    Source,
+    Category,
+    Text,
+    RecordType="government_update",
+    Project="",
+    Status="",
+    Location=""
+):
+    Documents = load_documents()
 
-def retrieve_documents(question, documents, hours=24):
+    for Document in Documents:
 
-    now = datetime.now(timezone.utc)
-    time_limit = now - timedelta(hours=hours)
+        if str(Document.get("id")) == str(DocumentID):
 
-    # Remove common words that do not help identify the topic
-    stop_words = {
+            # Update the existing information
+            Document["title"] = Title
+            Document["source"] = Source
+            Document["category"] = Category
+            Document["text"] = Text
+            Document["record_type"] = RecordType
+            Document["project"] = Project
+            Document["status"] = Status
+            Document["location"] = Location
+
+            # Keep the original timestamp.
+            # Record when the information was edited.
+            Document["updated_at"] = datetime.now(
+                timezone.utc
+            ).isoformat()
+
+            return save_documents(Documents)
+
+    print("Document not found:", DocumentID)
+    return False
+
+
+
+def retrieve_documents(Question, Documents, Hours=168):
+    CurrentTime = datetime.now(timezone.utc)
+
+    if Hours is not None:
+        TimeLimit = CurrentTime - timedelta(hours=Hours)
+    else:
+        TimeLimit = None
+
+    StopWords = {
         "what", "when", "where", "who", "why", "how",
         "the", "and", "with", "for", "was", "were",
         "is", "are", "did", "does", "do", "about",
-        "happened", "to", "of", "in", "on", "a", "an"
+        "happened", "to", "of", "in", "on", "a", "an",
+        "which", "has", "have", "had", "it", "this",
+        "that", "me", "tell", "show", "give",
+        "can", "could", "would", "should", "please",
+        "there", "their", "they", "them", "its"
     }
 
-    keywords = re.findall(r"\b[a-zA-Z0-9]+\b", question.lower())
-    keywords = [word for word in keywords if word not in stop_words]
+    Keywords = re.findall(r"\b[a-zA-Z0-9]+\b", Question.lower())
+    Keywords = [Word for Word in Keywords if Word not in StopWords]
 
-    results = []
+    if not Keywords:
+        return []
 
-    for document in documents:
+    Results = []
 
-        text = (
-            document["source"] + " " +
-            document["category"] + " " +
-            document["text"]
+    for Document in Documents:
+
+        DocumentText = (
+            str(Document.get("title", "")) + " " +
+            str(Document.get("source", "")) + " " +
+            str(Document.get("category", "")) + " " +
+            str(Document.get("project", "")) + " " +
+            str(Document.get("status", "")) + " " +
+            str(Document.get("location", "")) + " " +
+            str(Document.get("text", ""))
         ).lower()
 
-        timestamp = datetime.fromisoformat(
-            document["timestamp"]
-        )
+        try:
+            DocumentDate = datetime.fromisoformat(Document["timestamp"])
 
-        if timestamp.tzinfo is None:
-            timestamp = timestamp.replace(tzinfo=timezone.utc)
+            if DocumentDate.tzinfo is None:
+                DocumentDate = DocumentDate.replace(tzinfo=timezone.utc)
 
-        if timestamp < time_limit:
+        except (KeyError, ValueError, TypeError):
             continue
 
-        document_words = set(
-            re.findall(r"\b[a-zA-Z0-9]+\b", text)
+        RecordType = Document.get(
+            "record_type",
+            "government_update"
         )
 
-        matching_words = [
-            word for word in keywords
-            if word in document_words
+        if TimeLimit is not None:
+            if RecordType == "government_update":
+                if DocumentDate < TimeLimit:
+                    continue
+
+        DocumentWords = set(
+            re.findall(r"\b[a-zA-Z0-9]+\b", DocumentText)
+        )
+
+        MatchingWords = [
+            Word for Word in Keywords
+            if Word in DocumentWords
         ]
 
-        # Require at least two matching words for longer questions
-        if len(keywords) <= 1:
-            minimum_matches = 1
+
+        # Additional related words for government updates
+        RelatedWords = {
+            "cinema": ["movie", "movies", "film", "films"],
+            "movie": ["cinema", "film"],
+            "update": ["announcement", "announced", "information"],
+            "planning": ["application", "building"],
+        }
+
+        for Word in Keywords:
+            if Word in RelatedWords:
+                for RelatedWord in RelatedWords[Word]:
+                    if RelatedWord in DocumentWords:
+                        MatchingWords.append(RelatedWord)
+
+        if len(Keywords) == 1:
+            MinimumMatches = 1
         else:
-            minimum_matches = 2
+            MinimumMatches = 2
 
-        if len(matching_words) >= minimum_matches:
-            results.append((document, timestamp))
+        if len(MatchingWords) >= MinimumMatches:
+            Results.append((Document, DocumentDate))
 
-    results.sort(key=lambda item: item[1], reverse=True)
+    Results.sort(
+        key=lambda Item: Item[1],
+        reverse=True
+    )
 
-    return results
+    return Results
 
 
-def build_context(results):
-
-    if not results:
+def build_context(Results):
+    if not Results:
         return ""
 
-    context = ""
+    Context = ""
 
-    for document, timestamp in results:
+    for Document, DocumentDate in Results:
 
-        context += (
-            f"Source: {document['source']}\n"
-            f"Category: {document['category']}\n"
-            f"Information: {document['text']}\n"
-            f"Date: {timestamp.isoformat()}\n\n"
+        RecordType = Document.get(
+            "record_type",
+            "government_update"
         )
 
-    return context
+        if RecordType == "background_context":
+            InformationType = "ADMIN BACKGROUND CONTEXT"
+
+        elif RecordType == "project_information":
+            InformationType = "PROJECT INFORMATION"
+
+        elif RecordType == "frequently_asked_question":
+            InformationType = "FREQUENTLY ASKED QUESTION"
+
+        else:
+            InformationType = "GOVERNMENT UPDATE"
+
+        Context += (
+            f"Information type: {InformationType}\n"
+            f"Title: {Document.get('title', 'Not provided')}\n"
+            f"Source: {Document.get('source', 'Unknown')}\n"
+            f"Category: {Document.get('category', 'Unknown')}\n"
+            f"Project: {Document.get('project', 'Not specified')}\n"
+            f"Status: {Document.get('status', 'Not specified')}\n"
+            f"Location: {Document.get('location', 'Not specified')}\n"
+            f"Information: {Document.get('text', '')}\n"
+            f"Date added: {DocumentDate.isoformat()}\n\n"
+        )
+
+    return Context
 
 
-def generate_answer(question, context):
-
-    prompt = f"""
+def generate_answer(Question, Context):
+    Prompt = f"""
 You are a local government information assistant.
 
-Answer the question using the government updates in the context.
+Answer the user's question using ONLY the information
+provided in the context below.
+
+Do not use your general knowledge.
+Do not invent information.
+Do not assume that an event happened if it is not mentioned.
+
+If the context does not contain enough information
+to answer the question, say:
+"No relevant information was found in the retrieved documents."
 
 Important rules:
-- Read all the provided updates carefully.
-- Answer directly when the information is available.
-- Do not say information is missing if the context contains the answer.
-- Do not invent dates, decisions or details.
-- If the context does not answer the question, say so.
-- Keep the answer clear and concise.
+- Do not invent facts, dates, decisions or project details.
+- Clearly distinguish official government updates from admin background context.
+- Background context is additional information. It does not automatically mean that a decision has been approved.
+- If a project is marked as pending, do not describe it as approved.
+- If the information is not available, say that you do not have enough information.
+- Give a clear and simple answer.
+- Mention the source or project when it is useful.
 
-Government updates:
-{context}
+Government information:
 
-Question:
-{question}
+{Context}
+
+User question:
+
+{Question}
 
 Answer:
 """
 
-    data = {
+    Data = {
         "model": MODEL_NAME,
-        "prompt": prompt,
+        "prompt": Prompt,
         "stream": False
     }
 
-    request = urllib.request.Request(
+    Request = urllib.request.Request(
         OLLAMA_URL,
-        data=json.dumps(data).encode("utf-8"),
+        data=json.dumps(Data).encode("utf-8"),
         headers={"Content-Type": "application/json"}
     )
 
     try:
-        response = urllib.request.urlopen(request, timeout=180)
-
-        result = json.loads(
-            response.read().decode("utf-8")
+        Response = urllib.request.urlopen(
+            Request,
+            timeout=180
         )
 
-        return result["response"]
+        Result = json.loads(
+            Response.read().decode("utf-8")
+        )
 
-    except Exception as error:
-        return "Error generating answer: " + str(error)
+        return Result["response"]
+
+    except Exception as Error:
+        return "Error generating answer: " + str(Error)
 
 
-# Main program
+def main():
+    Documents = load_documents()
 
-documents = load_documents()
+    print("\nLOCAL GOVERNMENT ACTIVITY TRACKER")
+    print("Documents loaded:", len(Documents))
+    print("AI model:", MODEL_NAME)
+    print("Using government information from the last 7 days.")
+    print("Type 'exit' to quit.")
 
-print("\nLOCAL GOVERNMENT ACTIVITY TRACKER")
-print("Documents loaded:", len(documents))
-print("AI model:", MODEL_NAME)
-print("Using government updates from the last 24 hours.")
-print("Type 'exit' to quit.")
+    while True:
+        Question = input("\nYour question: ").strip()
 
-while True:
+        if Question.lower() == "exit":
+            print("Program closed.")
+            break
 
-    question = input("\nYour question: ").strip()
+        if not Question:
+            continue
 
-    if question.lower() == "exit":
-        print("Program closed.")
-        break
+        Documents = load_documents()
 
-    if not question:
-        continue
+        Results = retrieve_documents(
+            Question,
+            Documents,
+            Hours=168
+        )
 
-    results = retrieve_documents(question, documents)
+        if not Results:
+            print("\nNo relevant recent information found.")
+            continue
 
-    context = build_context(results)
+        Context = build_context(Results)
 
-    if not results:
-        print("\nNo relevant recent information found.")
-        continue
+        print("\nRelevant government information:")
 
-    print("\nRelevant government updates:")
+        for Document, DocumentDate in Results:
+            print("--------------------------------")
+            print("Title:", Document.get("title", "Not provided"))
+            print("Category:", Document.get("category", "Unknown"))
+            print("Information:", Document.get("text", ""))
+            print("Date:", DocumentDate.isoformat())
 
-    for document, timestamp in results:
-        print("--------------------------------")
-        print("Source:", document["source"])
-        print("Information:", document["text"])
-        print("Date:", timestamp.isoformat())
+        print("\nGenerating answer with local AI...")
 
-    print("\nGenerating answer with local AI...")
+        Answer = generate_answer(
+            Question,
+            Context
+        )
 
-    answer = generate_answer(question, context)
+        print("\nAI ANSWER:")
+        print(Answer)
 
-    print("\nAI ANSWER:")
-    print(answer)
+
+if __name__ == "__main__":
+    main()
