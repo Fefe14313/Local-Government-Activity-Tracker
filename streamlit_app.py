@@ -7,7 +7,7 @@ from government_rag import (
     build_context,
     generate_answer,
     add_document,
-    update_document
+    update_document,delete_document
 )
 
 
@@ -243,6 +243,8 @@ elif SelectedPage == "Admin Panel":
     if "editing_document_id" not in st.session_state:
         st.session_state.editing_document_id = None
 
+    if "delete_document_id" not in st.session_state:
+        st.session_state.delete_document_id = None
 
     if not st.session_state.admin_authenticated:
 
@@ -513,13 +515,19 @@ elif SelectedPage == "Admin Panel":
 
                                           #st.caption(Document.get("text")
 
-                        FirstButtonColumn, SecondButtonColumn = st.columns([3, 1])
+                        FirstButtonColumn, SecondButtonColumn, ThirdButtonColumn = st.columns(3)
 
                         with FirstButtonColumn:
 
                             st.caption(Document.get("text"))
 
                         with SecondButtonColumn:
+
+                            if st.button("🗑️",key="delete_" + str(Document["id"])):
+                                st.session_state.delete_document_id = DocumentID
+                                st.rerun()
+
+                        with ThirdButtonColumn:
 
                             if st.button(
                                 "✏️",
@@ -529,6 +537,33 @@ elif SelectedPage == "Admin Panel":
 
                                 st.session_state.editing_document_id = DocumentID
                                 st.rerun()
+
+                        if st.session_state.delete_document_id is not None:
+
+                                st.warning("Are you sure you want to delete this information?")
+
+                                ConfirmColumn, CancelColumn = st.columns(2)
+
+                                with ConfirmColumn:
+
+                                    if st.button("Confirm deletion"):
+
+                                        Success = delete_document(
+                                            st.session_state.delete_document_id
+                                        )
+
+                                        if Success:
+                                            st.success("Information deleted successfully.")
+
+                                        st.session_state.delete_document_id = None
+                                        st.rerun()
+
+                                with CancelColumn:
+
+                                    if st.button("Cancel deletion"):
+
+                                        st.session_state.delete_document_id = None
+                                        st.rerun()
 
         # RIGHT COLUMN: EDIT SELECTED INFORMATION
 

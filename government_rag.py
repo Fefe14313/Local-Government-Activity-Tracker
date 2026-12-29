@@ -134,6 +134,20 @@ def update_document(
     print("Document not found:", DocumentID)
     return False
 
+def delete_document(DocumentID):
+
+    Documents = load_documents()
+
+    UpdatedDocuments = [
+        Document for Document in Documents
+        if str(Document.get("id")) != str(DocumentID)
+    ]
+
+    if len(UpdatedDocuments) == len(Documents):
+        print("Document not found:", DocumentID)
+        return False
+
+    return save_documents(UpdatedDocuments)
 
 
 def retrieve_documents(Question, Documents, Hours=168):
