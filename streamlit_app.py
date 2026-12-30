@@ -23,46 +23,62 @@ st.markdown("""
 <style>
 
 .stApp {
-    background-color: #080d0b;
-    color: #d7ded9;
+    background: radial-gradient(circle at 85% 0%, #1a3d2b 0%, #0b1410 45%);
+    color: #eef6f0;
 }
 
-h1, h2, h3, h4 {
-    color: #b7c9bd !important;
+h1 {
+    color: #ffffff !important;
+    background: linear-gradient(120deg, #14532d 0%, #1f7a4d 60%, #3f9d6b 100%);
+    border-radius: 16px;
+    padding: 26px 30px !important;
+}
+
+h2, h3, h4 {
+    color: #cfe8d8 !important;
 }
 
 p, label {
-    color: #d7ded9;
+    color: #eef6f0;
 }
 
 [data-testid="stSidebar"] {
-    background-color: #101a14;
-    border-right: 1px solid #526b59;
+    background-color: #101d15;
+    border-right: 1px solid #3f6b50;
 }
 
-.stButton button {
-    background-color: #174b2d;
+[data-testid="stMetric"] {
+    background-color: #16241c;
+    border: 1px solid #3f6b50;
+    border-left: 5px solid #facc15;
+    border-radius: 14px;
+    padding: 14px 18px;
+}
+
+.stButton button,
+.stFormSubmitButton button {
+    background-color: #1f7a4d;
     color: white;
-    border: 1px solid #8da99a;
-    border-radius: 6px;
+    border: 1px solid #86efac;
+    border-radius: 999px;
     font-weight: bold;
 }
 
-.stButton button:hover {
-    background-color: #267344;
+.stButton button:hover,
+.stFormSubmitButton button:hover {
+    background-color: #29975f;
     color: white;
-    border: 1px solid white;
+    border: 1px solid #facc15;
 }
 
 .stTextInput input,
 .stTextArea textarea {
-    background-color: #151d19;
+    background-color: #16241c;
     color: white;
-    border: 1px solid #718477;
 }
 
 .stSelectbox div[data-baseweb="select"] {
-    background-color: #151d19;
+    background-color: #16241c;
 }
 
 </style>
@@ -538,7 +554,7 @@ elif SelectedPage == "Admin Panel":
                                 st.session_state.editing_document_id = DocumentID
                                 st.rerun()
 
-                        if st.session_state.delete_document_id is not None:
+                        if st.session_state.delete_document_id == DocumentID:
 
                                 st.warning("Are you sure you want to delete this information?")
 
