@@ -38,15 +38,17 @@ try:
             print("Skipped old plain-text message:", raw_message)
             continue
 
-        existing_ids = [doc["id"] for doc in documents]
+        if os.path.exists(FILE_NAME):
+            with open(FILE_NAME, "r", encoding="utf-8") as file:
+                documents = json.load(file)
 
-        if update["id"] not in existing_ids:
-            documents.append(update)
+        documents = [doc for doc in documents if doc["id"] != update["id"]]
+        documents.append(update)
 
-            with open(FILE_NAME, "w", encoding="utf-8") as file:
-                json.dump(documents, file, indent=4, ensure_ascii=False)
+        with open(FILE_NAME, "w", encoding="utf-8") as file:
+            json.dump(documents, file, indent=4, ensure_ascii=False)
 
-            print("Stored government update:", update["id"])
+        print("Stored government update:", update["id"])
 
 except KeyboardInterrupt:
     print("\nStorage process stopped.")

@@ -43,14 +43,28 @@ def to_update(Notice):
     Title = clean_text(Notice.get("short_title", "Public notice"))
     Agency = clean_text(Notice.get("agency_name", "New York City"))
     Description = clean_text(Notice.get("additional_description_1", ""))[:1500]
+    NoticeType = clean_text(Notice.get("type_of_notice_description", ""))
+    EventDate = Notice.get("event_date", "")[:16].replace("T", " at ")
+    AddressFields = ["street_address_1", "street_address_2", "city", "state", "zip_code"]
+    Address = ", ".join(clean_text(Notice[Field]) for Field in AddressFields if Notice.get(Field))
+
+    Parts = [Title, NoticeType]
+
+    if EventDate:
+        Parts.append("Event date: " + EventDate)
+
+    if Address:
+        Parts.append("Address: " + Address)
+
+    Parts.append(Description)
 
     return {
         "id": "nyc-" + Notice["request_id"],
         "title": Title,
         "source": Agency,
         "category": "Public Meetings",
-        "location": "New York City",
-        "text": Title + ". " + Description,
+        "location": Address or "New York City",
+        "text": ". ".join(Part for Part in Parts if Part),
         "timestamp": Notice["start_date"][:19] + "+00:00"
     }
 
