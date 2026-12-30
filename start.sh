@@ -1,4 +1,4 @@
-docker start kafka
+docker start kafka qdrant
 sleep 5
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
 python consumers/government_storage.py &

@@ -1,6 +1,11 @@
 from kafka import KafkaConsumer
 import json
 import os
+import sys
+
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "app"))
+
+from vector_store import index_document, sync_documents
 
 FILE_NAME = "data/government_documents.json"
 
@@ -16,6 +21,12 @@ if os.path.exists(FILE_NAME):
 
     except (json.JSONDecodeError, ValueError):
         print("Existing file is empty or invalid. Starting with an empty list.")
+
+try:
+    sync_documents(documents)
+    print("Vector store ready.")
+except Exception as Error:
+    print("Could not index the documents:", Error)
 
 consumer = KafkaConsumer(
     "government_updates",
@@ -49,6 +60,11 @@ try:
             json.dump(documents, file, indent=4, ensure_ascii=False)
 
         print("Stored government update:", update["id"])
+
+        try:
+            index_document(update)
+        except Exception as Error:
+            print("Could not index the update:", Error)
 
 except KeyboardInterrupt:
     print("\nStorage process stopped.")
