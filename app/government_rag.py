@@ -7,7 +7,7 @@ import urllib.request
 from datetime import datetime, timezone, timedelta
 
 
-FILE_NAME = "government_documents.json"
+FILE_NAME = "data/government_documents.json"
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "qwen2.5:1.5b"
@@ -149,6 +149,10 @@ def delete_document(DocumentID):
 
     return save_documents(UpdatedDocuments)
 
+def normalize(Word):
+    if len(Word) > 3 and Word.endswith("s"):
+        return Word[:-1]
+    return Word
 
 def retrieve_documents(Question, Documents, Hours=168):
     CurrentTime = datetime.now(timezone.utc)
@@ -170,7 +174,7 @@ def retrieve_documents(Question, Documents, Hours=168):
     }
 
     Keywords = re.findall(r"\b[a-zA-Z0-9]+\b", Question.lower())
-    Keywords = [Word for Word in Keywords if Word not in StopWords]
+    Keywords = [normalize(Word) for Word in Keywords if Word not in StopWords]
 
     if not Keywords:
         return []
@@ -208,9 +212,9 @@ def retrieve_documents(Question, Documents, Hours=168):
                 if DocumentDate < TimeLimit:
                     continue
 
-        DocumentWords = set(
-            re.findall(r"\b[a-zA-Z0-9]+\b", DocumentText)
-        )
+        DocumentWords = {normalize(Word)
+            for Word in re.findall(r"\b[a-zA-Z0-9]+\b", DocumentText)
+        }
 
         MatchingWords = [
             Word for Word in Keywords
@@ -245,7 +249,7 @@ def retrieve_documents(Question, Documents, Hours=168):
         reverse=True
     )
 
-    return Results
+    return Results[:5]
 
 
 def build_context(Results):

@@ -2,7 +2,7 @@ from kafka import KafkaConsumer
 import json
 import os
 
-FILE_NAME = "government_documents.json"
+FILE_NAME = "data/government_documents.json"
 
 documents = []
 
