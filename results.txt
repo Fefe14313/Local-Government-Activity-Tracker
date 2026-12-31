@@ -1,0 +1,16 @@
+Documents per second: 3.53
+Seconds from event to index: 0.28
+Messages recovered after restart: 5 / 5
+Hours since the newest document: 17.9
+
+Question: When and where is the Landmarks Preservation Commission public hearing?
+Answer: The Landmarks Preservation Commission public hearing is scheduled for January 12, 2027, at 09:00 AM and will take place at 253 Broadway, 2nd Floor, New York, NY, 10007.
+Seconds to answer: 8.4
+
+Question: What are the Dining Out NYC public hearings?
+Answer: Dining Out NYC public hearings are not listed in the provided information.
+Seconds to answer: 2.13
+
+Question: Who won the football world cup?
+Answer: No relevant information was found.
+Seconds to answer: 0.14
