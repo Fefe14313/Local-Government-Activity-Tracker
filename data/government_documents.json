@@ -35,19 +35,6 @@
         "timestamp": "2026-12-26T13:38:10.998073+00:00"
     },
     {
-        "id": 6,
-        "record_type": "government_update",
-        "title": "Deployment of additional cinema sessions for Avengers movie",
-        "source": "Admin",
-        "category": "Education",
-        "project": "Cine UGC",
-        "status": "Approved",
-        "location": "",
-        "text": "Deployment of additional sessions for Avengers movie for public.",
-        "timestamp": "2026-12-27T15:23:41.017238+00:00",
-        "updated_at": "2026-12-28T09:29:47.316724+00:00"
-    },
-    {
         "id": "nyc-20261201036",
         "title": "DINING OUT NYC PUBLIC HEARINGS",
         "source": "Transportation",
@@ -514,5 +501,23 @@
         "location": "Fresno, California",
         "text": "Fresno Planning Commission Meeting — December 23, 2026. Fresno Planning Commission Meeting — December 23, 2026 The Fresno Planning Commission met on December 23, 2026, with Chair Elbert Sanchez presiding; Vice Chair Debbie Dardan and Committee Member James Sponzer were present, and Ashley Morales Guerrero was absent. After a quorum wait, the meeting was called to order and later adjourned at 6:02 p.m. The commission handled a referral, a conditional use permit for a Tower District bar/restaurant, and an informational text amendment on massage services; it also approved minutes and raised unscheduled communications concerns. Consent Calendar - Approved the minutes without changes; a motion and second were recorded, but no vote tally was stated. Public Comments & Testimony - Corey McLaughlin, 827 E. Pine, a Tower District resident for 11 years, spoke in favor of the Night Crawler project. He praised the applicants' work ethic and repair record, supported their security and bar-communication ideas, and said the project would add a safe, affordable option near Van Ness. Discussion Items - CUP P25-01295 referral: The committee referred this conditional use permit back to staff because the associated text amendment P26-00540 had only its initial City Council meeting, not a final determination. Members said there was no point recommending on the CUP until the council acted on the text amendment. - CUP P26-03593 — Night Crawler: Applicant Don Ciancy, on behalf of Beauregard's Best LLC DBA Night Crawler, requested an ABC Type 47 license fo",
         "timestamp": "2026-12-23T17:00:00+00:00"
+    },
+    {
+        "id": "nyc-20261221019",
+        "title": "1-7-26 Subcommittee on Landmarks, Public Sitings, Resiliency, and Dispositions meeting",
+        "source": "City Council",
+        "category": "Public Meetings",
+        "location": "250 Broadway, 8th Floor, Committee Room 3, New York, NY, 10007",
+        "text": "1-7-26 Subcommittee on Landmarks, Public Sitings, Resiliency, and Dispositions meeting. Public Hearings. Event date: 2027-01-07 at 11:00. Address: 250 Broadway, 8th Floor, Committee Room 3, New York, NY, 10007",
+        "timestamp": "2026-12-31T00:00:00+00:00"
+    },
+    {
+        "id": "nyc-20261222019",
+        "title": "Queens Borough President Land Use Public Hearing",
+        "source": "Borough President - Queens",
+        "category": "Public Meetings",
+        "location": "120-55 Queens Boulevard, Conference Room, Kew Gardens, NY, 11424",
+        "text": "Queens Borough President Land Use Public Hearing. Public Hearings. Event date: 2027-01-07 at 09:30. Address: 120-55 Queens Boulevard, Conference Room, Kew Gardens, NY, 11424. NOTICE IS HEREBY GIVEN that a Virtual Public Hearing will be held by the Borough President of Queens, Donovan Richards, on Thursday, January 7 , 2027 starting at 9:30 a.m. The public hearing will be virtually streamed live at https://www.youtube.com/@queensbp and held in-person in the Borough President Conference Room located at 120-55 Queens Boulevard, Kew Gardens, New York 11424 . Those who wish to testify virtually may preregister for speaking time by visiting https://www.queensbp.nyc.gov/ and submitting your contact information through the Zoom pre-registration link. After pre-registering, you will receive a Zoom confirmation e-mail with instructions on how to participate in the virtual public hearing. Preregistration for speaking time can also be arranged by calling (718) 286-2922 between 9:00 a.m. to 5:00 p.m. prior to the date of the hearing. Members of the public may also attend the hearing at the above address and publicly testify in the Conference Room. Written testimony is welcome from those who are unable to testify virtually. All written testimony must be received by 5:00 p.m. on Thursday, January 7, 2027 and may be submitted by e-mail to planning2@queensbp.nyc.gov or by conventional mail sent to the Office of the Queens Borough President at 120-55 Queens Boulevard, Room 226, Kew Gardens, NY 11424. PLEASE NOTE : Individuals requesting Sign Language Interpreters and/or ADA Accessibility Accommodations should contact the Borough President\u001as Office at (718) 286-2860",
+        "timestamp": "2026-12-31T00:00:00+00:00"
     }
 ]

@@ -238,7 +238,8 @@ Answer:
     Data = {
         "model": MODEL_NAME,
         "prompt": Prompt,
-        "stream": False
+        "stream": False,
+        "options": {"temperature": 0, "seed": 42}
     }
 
     Request = urllib.request.Request(
