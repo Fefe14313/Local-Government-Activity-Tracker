@@ -1,5 +1,5 @@
-docker start kafka qdrant
-sleep 5
+docker compose up -d
+sleep 10
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
 python consumers/government_storage.py &
 python producers/producer_nyc.py &
