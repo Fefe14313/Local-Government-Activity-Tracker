@@ -96,3 +96,12 @@ python tests/evaluate.py
 ```
 
 It measures ingestion throughput, the delay between an event and its indexing, message recovery after a consumer restart, data freshness and answer latency.
+
+To compare keyword search and embedding search on 10 questions:
+
+```bash
+docker compose up -d
+python tests/questions.py
+```
+
+The results of our run are in `results_questions.txt`.
