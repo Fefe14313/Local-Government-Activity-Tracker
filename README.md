@@ -4,6 +4,13 @@ Real-time RAG on streaming government data with Kafka.
 
 M2 Data Science project, IP Paris 2026-2027, by Shaili Tuil and Felix Cadene.
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Project-M2%20Data%20Science-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Kafka-Streaming-black?style=for-the-badge&logo=apachekafka" />
+  <img src="https://img.shields.io/badge/Python-3.12-yellow?style=for-the-badge&logo=python" />
+  <img src="https://img.shields.io/badge/AI-Local%20LLM-green?style=for-the-badge" />
+</p>   
+
 ## Goal
 
 Ask questions about recent local government activity and get an answer generated from the latest collected information.
@@ -72,6 +79,23 @@ pip install -r requirements.txt
 ollama pull qwen2.5:1.5b
 ollama pull nomic-embed-text
 ```
+
+## Language Model: Qwen 2.5 1.5B
+
+For the language model, we decided to use **Qwen 2.5 1.5B**, running locally through Ollama.
+
+We are not training a language model from scratch. Instead, we use an existing pretrained model and provide it with the information retrieved by our Python program.
+
+The process is:
+
+1. The user asks a question.
+2. Python searches for relevant recent updates.
+3. The retrieved documents are added to a context.
+4. The context and question are sent to Qwen.
+5. Qwen generates an answer using the supplied information.
+
+We also instruct the model not to invent information when the context does not contain an answer.
+
 
 ## Run
 
