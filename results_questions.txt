@@ -1,0 +1,54 @@
+
+Question: When and where is the Landmarks Preservation Commission public hearing?
+Keyword search found it: True
+Embedding search found it: True
+Answer: The Landmarks Preservation Commission public hearing is scheduled for January 12, 2027, at 09:00 AM. The event will take place at 253 Broadway, 2nd Floor, New York, NY, 10007.
+
+Question: Where will the Brooklyn Borough President hold the ULURP hearing?
+Keyword search found it: True
+Embedding search found it: True
+Answer: The Brooklyn Borough President ULURP hearing will be held at 6:00 PM on Wednesday, January 13, 2027, in the Borough Hall Courtroom, 209 Joralemon Street, Community Room, Brooklyn, NY, 11201.
+
+Question: Where is the Queens Borough President land use hearing?
+Keyword search found it: True
+Embedding search found it: True
+Answer: The Queens Borough President Land Use Public Hearing is held at 120-55 Queens Boulevard, Conference Room, Kew Gardens, NY, 11424.
+
+Question: Where is the FCRC January public meeting?
+Keyword search found it: False
+Embedding search found it: True
+Answer: The FCRC January public meeting is held at 255 Greenwich Street, 8th Floor, New York, NY, 10007.
+
+Question: Where is the Board of Standards and Appeals hearing?
+Keyword search found it: False
+Embedding search found it: False
+Answer: No relevant information was found in the retrieved documents.
+
+Question: Where does the City Planning Commission meet?
+Keyword search found it: True
+Embedding search found it: True
+Answer: The City Planning Commission meets in the NYC City Planning Commission Hearing Room, Lower Concourse, located at 120 Broadway, New York, NY 10271.
+
+Question: Which transit project was announced?
+Keyword search found it: False
+Embedding search found it: True
+Answer: A new public transport proposal for Metro 18 was announced.
+
+Question: Is there a plan to cut greenhouse gas pollution?
+Keyword search found it: False
+Embedding search found it: True
+Answer: Yes, there is a plan to reduce CO2 emissions discussed.
+
+Question: Are any new machines arriving for staff?
+Keyword search found it: False
+Embedding search found it: True
+Answer: No relevant information was found in the retrieved documents.
+
+Question: Who won the football world cup?
+Keyword search found it: True
+Embedding search found it: True
+Answer: No relevant information was found.
+
+Keyword search: 5 / 10
+Embedding search: 9 / 10
+Correct answers: 8 / 10

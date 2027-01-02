@@ -4,10 +4,12 @@ import os
 import re
 import urllib.request
 
+from vector_store import search_documents
+
 from datetime import datetime, timezone, timedelta
 
 
-FILE_NAME = "government_documents.json"
+FILE_NAME = "data/government_documents.json"
 
 OLLAMA_URL = "http://localhost:11434/api/generate"
 MODEL_NAME = "qwen2.5:1.5b"
@@ -149,103 +151,13 @@ def delete_document(DocumentID):
 
     return save_documents(UpdatedDocuments)
 
+def normalize(Word):
+    if len(Word) > 3 and Word.endswith("s"):
+        return Word[:-1]
+    return Word
 
 def retrieve_documents(Question, Documents, Hours=168):
-    CurrentTime = datetime.now(timezone.utc)
-
-    if Hours is not None:
-        TimeLimit = CurrentTime - timedelta(hours=Hours)
-    else:
-        TimeLimit = None
-
-    StopWords = {
-        "what", "when", "where", "who", "why", "how",
-        "the", "and", "with", "for", "was", "were",
-        "is", "are", "did", "does", "do", "about",
-        "happened", "to", "of", "in", "on", "a", "an",
-        "which", "has", "have", "had", "it", "this",
-        "that", "me", "tell", "show", "give",
-        "can", "could", "would", "should", "please",
-        "there", "their", "they", "them", "its"
-    }
-
-    Keywords = re.findall(r"\b[a-zA-Z0-9]+\b", Question.lower())
-    Keywords = [Word for Word in Keywords if Word not in StopWords]
-
-    if not Keywords:
-        return []
-
-    Results = []
-
-    for Document in Documents:
-
-        DocumentText = (
-            str(Document.get("title", "")) + " " +
-            str(Document.get("source", "")) + " " +
-            str(Document.get("category", "")) + " " +
-            str(Document.get("project", "")) + " " +
-            str(Document.get("status", "")) + " " +
-            str(Document.get("location", "")) + " " +
-            str(Document.get("text", ""))
-        ).lower()
-
-        try:
-            DocumentDate = datetime.fromisoformat(Document["timestamp"])
-
-            if DocumentDate.tzinfo is None:
-                DocumentDate = DocumentDate.replace(tzinfo=timezone.utc)
-
-        except (KeyError, ValueError, TypeError):
-            continue
-
-        RecordType = Document.get(
-            "record_type",
-            "government_update"
-        )
-
-        if TimeLimit is not None:
-            if RecordType == "government_update":
-                if DocumentDate < TimeLimit:
-                    continue
-
-        DocumentWords = set(
-            re.findall(r"\b[a-zA-Z0-9]+\b", DocumentText)
-        )
-
-        MatchingWords = [
-            Word for Word in Keywords
-            if Word in DocumentWords
-        ]
-
-
-        # Additional related words for government updates
-        RelatedWords = {
-            "cinema": ["movie", "movies", "film", "films"],
-            "movie": ["cinema", "film"],
-            "update": ["announcement", "announced", "information"],
-            "planning": ["application", "building"],
-        }
-
-        for Word in Keywords:
-            if Word in RelatedWords:
-                for RelatedWord in RelatedWords[Word]:
-                    if RelatedWord in DocumentWords:
-                        MatchingWords.append(RelatedWord)
-
-        if len(Keywords) == 1:
-            MinimumMatches = 1
-        else:
-            MinimumMatches = 2
-
-        if len(MatchingWords) >= MinimumMatches:
-            Results.append((Document, DocumentDate))
-
-    Results.sort(
-        key=lambda Item: Item[1],
-        reverse=True
-    )
-
-    return Results
+    return search_documents(Question, Documents, Hours)
 
 
 def build_context(Results):
@@ -326,7 +238,8 @@ Answer:
     Data = {
         "model": MODEL_NAME,
         "prompt": Prompt,
-        "stream": False
+        "stream": False,
+        "options": {"temperature": 0, "seed": 42}
     }
 
     Request = urllib.request.Request(

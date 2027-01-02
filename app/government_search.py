@@ -2,7 +2,7 @@ import json
 import os
 from datetime import datetime, timezone, timedelta
 
-FILE_NAME = "government_documents.json"
+FILE_NAME = "data/government_documents.json"
 
 # Load stored government documents
 if not os.path.exists(FILE_NAME):

@@ -1,1 +1,4 @@
 kafka-python==3.0.13
+
+streamlit
+qdrant-client
